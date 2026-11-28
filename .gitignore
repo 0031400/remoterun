@@ -1,0 +1,5 @@
+/bin/
+configs/*.json
+!configs/*.example.json
+*.log
+*.part

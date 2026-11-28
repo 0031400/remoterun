@@ -1,0 +1,20 @@
+{
+  "servers": [
+    {
+      "tag": "local",
+      "address": "tcp://127.0.0.1:40000",
+      "psk": "change-this-shared-secret"
+    },
+    {
+      "tag": "dev",
+      "address": "tcp://10.0.0.5:40000",
+      "psk": "another-shared-secret"
+    }
+  ],
+  "debug": false,
+  "settings": {
+    "timeout_seconds": 120,
+    "chunk_size": 61440,
+    "output": "text"
+  }
+}
