@@ -154,18 +154,6 @@ func exitCode(err error) int {
 
 func commandEnv(overrides map[string]string) []string {
 	env := os.Environ()
-	seen := make(map[string]bool, len(env))
-	for i, kv := range env {
-		key, _, _ := strings.Cut(kv, "=")
-		seen[key] = true
-		_ = i
-	}
-	if !seen["PYTHONIOENCODING"] {
-		env = append(env, "PYTHONIOENCODING=utf-8")
-	}
-	if !seen["LC_ALL"] {
-		env = append(env, "LC_ALL=C.UTF-8")
-	}
 	for k, v := range overrides {
 		if k == "" || strings.ContainsAny(k, "=\x00") || strings.ContainsRune(v, 0) {
 			continue
