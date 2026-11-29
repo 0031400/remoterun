@@ -49,7 +49,6 @@ const (
 	CodeBusy             = "busy"
 	CodeExecFailed       = "exec_failed"
 	CodeTransferFailed   = "transfer_failed"
-	CodeForwardDenied    = "forward_denied"
 	CodeForwardFailed    = "forward_failed"
 	CodeInternal         = "internal"
 	CodeProtocol         = "protocol_error"

@@ -19,7 +19,6 @@ remoterun client -c c.json -t dev exec ...  ──TCP + AES 加密帧──▶  
 这意味着：相同的 16 字节明文块会产生相同密文块（可被流量分析）、整帧可重放、完整性只靠填充校验和 16 位帧类型常量的"认证"。**它只适合在可信网络或隧道内使用**。对外暴露时请叠加 WireGuard / SSH 隧道，并配合：
 
 - `settings.root`：把文件操作限制在一个目录内；
-- `settings.forward_allow`：限制端口转发目标；
 - `settings.max_connections` 与超时；
 - 足够长的随机 `psk`（≥ 16 字节，建议 32+）。
 
@@ -52,8 +51,7 @@ go vet ./... ; go test ./...
     "max_transfer_bytes": 1073741824,
     "max_connections": 16,
     "root": "",
-    "shell": "auto",
-    "forward_allow": []
+    "shell": "auto"
   }
 }
 ```
@@ -69,7 +67,8 @@ go vet ./... ; go test ./...
 | `settings.max_connections` | 16 | 并发连接上限，超出直接拒绝 |
 | `settings.root` | `""` | 非空时，所有文件操作与传输都被限制在该目录内 |
 | `settings.shell` | `"auto"` | 默认 shell：`auto`(Windows: pwsh→powershell→cmd，Linux: bash→sh)、`pwsh`、`powershell`、`cmd`、`bash`、`sh`、绝对路径 |
-| `settings.forward_allow` | `[]` | 端口转发白名单；空 = 允许全部。规则形如 `10.0.0.5:80`、`*:443`、`db:*` |
+
+端口转发不限制目标。旧配置里的 `settings.forward_allow` 仍可解析，但会被忽略。
 
 `client.json`：
 

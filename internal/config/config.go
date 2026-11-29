@@ -50,14 +50,17 @@ type Server struct {
 
 // ServerSettings tunes execution and transfers on the server.
 type ServerSettings struct {
-	DefaultTimeout   int      `json:"default_timeout"`
-	MaxTimeout       int      `json:"max_timeout"`
-	MaxOutputBytes   int      `json:"max_output_bytes"`
-	MaxTransferBytes int64    `json:"max_transfer_bytes"`
-	MaxConnections   int      `json:"max_connections"`
-	Root             string   `json:"root"`
-	Shell            string   `json:"shell"`
-	ForwardAllow     []string `json:"forward_allow"`
+	DefaultTimeout   int    `json:"default_timeout"`
+	MaxTimeout       int    `json:"max_timeout"`
+	MaxOutputBytes   int    `json:"max_output_bytes"`
+	MaxTransferBytes int64  `json:"max_transfer_bytes"`
+	MaxConnections   int    `json:"max_connections"`
+	Root             string `json:"root"`
+	Shell            string `json:"shell"`
+
+	// ForwardAllow is accepted for backward compatibility; forwarding
+	// targets are no longer restricted.
+	ForwardAllow []string `json:"forward_allow"`
 }
 
 // ServerEntry is one target from the client config.
@@ -178,7 +181,6 @@ func LoadServer(path string) (*Server, error) {
 		if in.Shell != "" {
 			s.Settings.Shell = in.Shell
 		}
-		s.Settings.ForwardAllow = in.ForwardAllow
 	}
 	if err := validateServer(&s); err != nil {
 		return nil, err
@@ -223,11 +225,6 @@ func validateServer(s *Server) error {
 			return fmt.Errorf("server config: settings.root %q is not a directory", abs)
 		}
 		set.Root = abs
-	}
-	for _, rule := range set.ForwardAllow {
-		if strings.TrimSpace(rule) == "" {
-			return errors.New("server config: settings.forward_allow contains an empty rule")
-		}
 	}
 	return nil
 }

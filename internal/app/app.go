@@ -74,8 +74,7 @@ server.json:
     "max_transfer_bytes": 1073741824,
     "max_connections": 16,
     "root": "",
-    "shell": "auto",
-    "forward_allow": []
+    "shell": "auto"
   }
 }
 

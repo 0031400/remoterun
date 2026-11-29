@@ -60,9 +60,6 @@ func (cc *connState) forwardConnect(raw json.RawMessage) (any, *wire.Error) {
 	if strings.TrimSpace(p.Host) == "" || p.Port < 1 || p.Port > 65535 {
 		return nil, wire.NewError(wire.CodeBadRequest, "host and a port in 1..65535 are required")
 	}
-	if !forwardAllowed(cc.srv.cfg.Settings.ForwardAllow, p.Host, p.Port) {
-		return nil, wire.NewError(wire.CodeForwardDenied, "%s:%d is not in forward_allow", p.Host, p.Port)
-	}
 	addr := net.JoinHostPort(p.Host, strconv.Itoa(p.Port))
 	target, err := net.DialTimeout("tcp", addr, forwardDialTimeout)
 	if err != nil {
@@ -126,28 +123,4 @@ func (f *forwardSession) pump() {
 			return
 		}
 	}
-}
-
-// forwardAllowed matches rules such as "10.0.0.5:80", "*:443" or "db:*".
-// An empty rule list allows every target.
-func forwardAllowed(rules []string, host string, port int) bool {
-	if len(rules) == 0 {
-		return true
-	}
-	host = strings.ToLower(host)
-	wantPort := strconv.Itoa(port)
-	for _, rule := range rules {
-		rule = strings.ToLower(strings.TrimSpace(rule))
-		if rule == "" {
-			continue
-		}
-		rh, rp, err := net.SplitHostPort(rule)
-		if err != nil {
-			continue
-		}
-		if (rh == "*" || rh == host) && (rp == "*" || rp == wantPort) {
-			return true
-		}
-	}
-	return false
 }

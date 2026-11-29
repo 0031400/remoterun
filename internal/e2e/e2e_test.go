@@ -312,7 +312,7 @@ func TestForwarding(t *testing.T) {
 	wg.Wait()
 }
 
-func TestForwardDenied(t *testing.T) {
+func TestForwardToClosedPort(t *testing.T) {
 	h := newHarness(t)
 	conn, _ := h.dial(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

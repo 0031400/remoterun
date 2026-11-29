@@ -47,7 +47,7 @@ func TestLoadServerOverrides(t *testing.T) {
 	if !s.Debug || s.Settings.DefaultTimeout != 5 || s.Settings.MaxTimeout != 10 || s.Settings.MaxConnections != 2 {
 		t.Fatalf("unexpected settings: %+v", s)
 	}
-	if s.Settings.Shell != "bash" || len(s.Settings.ForwardAllow) != 1 {
+	if s.Settings.Shell != "bash" {
 		t.Fatalf("unexpected settings: %+v", s.Settings)
 	}
 }
