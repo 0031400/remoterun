@@ -35,7 +35,7 @@ func (cc *connState) exec(ctx context.Context, raw json.RawMessage) (any, *wire.
 		Env:          p.Env,
 		Stdin:        p.Stdin,
 		Timeout:      time.Duration(timeout) * time.Second,
-		MaxOutput:    set.MaxOutputBytes,
+		MaxOutput:    set.MaxOutputBytes.Int(),
 	})
 	if err != nil {
 		return nil, wire.NewError(wire.CodeExecFailed, "%v", err)

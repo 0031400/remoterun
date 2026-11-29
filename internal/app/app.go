@@ -60,7 +60,7 @@ Actions (client):
                                     forward a local port to the server's view
 
 Configuration is read only from the JSON file passed with -c. No environment
-variables are used.
+variables are used. Size values accept bytes or unit strings such as "2MB".
 
 server.json:
 {
@@ -70,8 +70,8 @@ server.json:
   "settings": {
     "default_timeout": 60,
     "max_timeout": 3600,
-    "max_output_bytes": 2097152,
-    "max_transfer_bytes": 1073741824,
+    "max_output_bytes": "2MB",
+    "max_transfer_bytes": "1GB",
     "max_connections": 16,
     "root": "",
     "shell": "auto"
@@ -84,7 +84,7 @@ client.json:
     {"tag": "dev", "address": "tcp://1.2.3.4:40000", "psk": "change-this-shared-secret"}
   ],
   "debug": false,
-  "settings": {"timeout_seconds": 120, "chunk_size": 61440, "output": "text"}
+  "settings": {"timeout_seconds": 120, "chunk_size": "60KB", "output": "text"}
 }
 `
 

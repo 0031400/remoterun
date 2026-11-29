@@ -47,8 +47,8 @@ go vet ./... ; go test ./...
   "settings": {
     "default_timeout": 60,
     "max_timeout": 3600,
-    "max_output_bytes": 2097152,
-    "max_transfer_bytes": 1073741824,
+    "max_output_bytes": "2MB",
+    "max_transfer_bytes": "1GB",
     "max_connections": 16,
     "root": "",
     "shell": "auto"
@@ -68,6 +68,8 @@ go vet ./... ; go test ./...
 | `settings.root` | `""` | 非空时，所有文件操作与传输都被限制在该目录内 |
 | `settings.shell` | `"auto"` | 默认 shell：`auto`(Windows: pwsh→powershell→cmd，Linux: bash→sh)、`pwsh`、`powershell`、`cmd`、`bash`、`sh`、绝对路径 |
 
+大小字段（`max_output_bytes`、`max_transfer_bytes`、`chunk_size`）既可写字节数，也可写带单位的字符串，如 `"2MB"`、`"512kb"`、`"1 GB"`；单位 `B`/`KB`/`MB`/`GB`/`TB` 不区分大小写。
+
 端口转发不限制目标。旧配置里的 `settings.forward_allow` 仍可解析，但会被忽略。
 
 `client.json`：
@@ -79,7 +81,7 @@ go vet ./... ; go test ./...
     {"tag": "home", "address": "tcp://192.168.1.20:40000", "psk": "another-secret"}
   ],
   "debug": false,
-  "settings": {"timeout_seconds": 120, "chunk_size": 61440, "output": "text"}
+  "settings": {"timeout_seconds": 120, "chunk_size": "60KB", "output": "text"}
 }
 ```
 

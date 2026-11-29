@@ -52,8 +52,8 @@ type Server struct {
 type ServerSettings struct {
 	DefaultTimeout   int    `json:"default_timeout"`
 	MaxTimeout       int    `json:"max_timeout"`
-	MaxOutputBytes   int    `json:"max_output_bytes"`
-	MaxTransferBytes int64  `json:"max_transfer_bytes"`
+	MaxOutputBytes   Size   `json:"max_output_bytes"`
+	MaxTransferBytes Size   `json:"max_transfer_bytes"`
 	MaxConnections   int    `json:"max_connections"`
 	Root             string `json:"root"`
 	Shell            string `json:"shell"`
@@ -89,7 +89,7 @@ type Client struct {
 // ClientSettings tunes the CLI side.
 type ClientSettings struct {
 	TimeoutSeconds int    `json:"timeout_seconds"`
-	ChunkSize      int    `json:"chunk_size"`
+	ChunkSize      Size   `json:"chunk_size"`
 	Output         string `json:"output"`
 }
 

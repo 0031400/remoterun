@@ -40,7 +40,7 @@ func (c *Client) Timeout() time.Duration {
 }
 
 // ChunkSize is the transfer chunk size from the config.
-func (c *Client) ChunkSize() int { return c.cfg.Settings.ChunkSize }
+func (c *Client) ChunkSize() int { return c.cfg.Settings.ChunkSize.Int() }
 
 // Dial connects, performs hello, and starts the read loop.
 func (c *Client) Dial(ctx context.Context) (*wire.Conn, wire.HelloResult, error) {

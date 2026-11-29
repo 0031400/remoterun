@@ -63,6 +63,8 @@ func TestLoadServerErrors(t *testing.T) {
 		"max under default": `{"listen":"tcp://127.0.0.1:1","psk":"x","settings":{"default_timeout":10,"max_timeout":5}}`,
 		"bad connections":   `{"listen":"tcp://127.0.0.1:1","psk":"x","settings":{"max_connections":-1}}`,
 		"unknown field":     `{"listen":"tcp://127.0.0.1:1","psk":"x","bogus":1}`,
+		"size too small":    `{"listen":"tcp://127.0.0.1:1","psk":"x","settings":{"max_output_bytes":"100B"}}`,
+		"bad size":          `{"listen":"tcp://127.0.0.1:1","psk":"x","settings":{"max_transfer_bytes":"2XB"}}`,
 	}
 	for name, body := range cases {
 		if _, err := LoadServer(writeConfig(t, body)); err == nil {
@@ -94,7 +96,7 @@ func TestLoadClient(t *testing.T) {
 			{"tag":"dev","address":"tcp://10.0.0.1:40000","psk":"a"},
 			{"tag":"home","address":"tcp://[::1]:40001","psk":"b"}
 		],
-		"settings":{"chunk_size":32768,"output":"json"}
+		"settings":{"chunk_size":"32KB","output":"json"}
 	}`)
 	c, err := LoadClient(path)
 	if err != nil {
@@ -125,6 +127,7 @@ func TestLoadClientErrors(t *testing.T) {
 		"missing psk": `{"servers":[{"tag":"a","address":"tcp://1.1.1.1:1"}]}`,
 		"chunk high":  `{"servers":[{"tag":"a","address":"tcp://1.1.1.1:1","psk":"x"}],"settings":{"chunk_size":70000}}`,
 		"chunk low":   `{"servers":[{"tag":"a","address":"tcp://1.1.1.1:1","psk":"x"}],"settings":{"chunk_size":16}}`,
+		"chunk units": `{"servers":[{"tag":"a","address":"tcp://1.1.1.1:1","psk":"x"}],"settings":{"chunk_size":"64KB"}}`,
 		"bad output":  `{"servers":[{"tag":"a","address":"tcp://1.1.1.1:1","psk":"x"}],"settings":{"output":"yaml"}}`,
 	}
 	for name, body := range cases {

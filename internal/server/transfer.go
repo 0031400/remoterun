@@ -117,7 +117,7 @@ func (cc *connState) uploadBegin(raw json.RawMessage) (any, *wire.Error) {
 		return nil, wire.NewError(wire.CodeBadRequest, "total_size must be >= 0")
 	}
 	set := cc.srv.cfg.Settings
-	if p.TotalSize > set.MaxTransferBytes {
+	if p.TotalSize > set.MaxTransferBytes.Int64() {
 		return nil, wire.NewError(wire.CodeTooLarge, "file is %d bytes, limit is %d", p.TotalSize, set.MaxTransferBytes)
 	}
 	target, err := cc.srv.resolvePath(p.Path)
@@ -168,7 +168,7 @@ func (cc *connState) uploadBegin(raw json.RawMessage) (any, *wire.Error) {
 		part:     part,
 		f:        f,
 		total:    p.TotalSize,
-		max:      set.MaxTransferBytes,
+		max:      set.MaxTransferBytes.Int64(),
 		received: offset,
 	}
 	cc.mu.Lock()
@@ -274,7 +274,7 @@ func (cc *connState) downloadBegin(raw json.RawMessage) (any, *wire.Error) {
 		return nil, wire.NewError(wire.CodePathIsDir, "%s is a directory", target)
 	}
 	set := cc.srv.cfg.Settings
-	if info.Size() > set.MaxTransferBytes {
+	if info.Size() > set.MaxTransferBytes.Int64() {
 		_ = f.Close()
 		return nil, wire.NewError(wire.CodeTooLarge, "file is %d bytes, limit is %d", info.Size(), set.MaxTransferBytes)
 	}
