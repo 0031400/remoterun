@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"io"
 	"log/slog"
@@ -167,7 +165,7 @@ func TestTransfers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if up.Size != int64(len(payload)) || up.SHA256 != shaHex(payload) {
+	if up.Size != int64(len(payload)) {
 		t.Fatalf("upload result = %+v", up)
 	}
 
@@ -333,11 +331,6 @@ func randomBytes(t *testing.T, n int) []byte {
 		t.Fatal(err)
 	}
 	return b
-}
-
-func shaHex(b []byte) string {
-	sum := sha256.Sum256(b)
-	return hex.EncodeToString(sum[:])
 }
 
 func asWireError(err error, target **wire.Error) bool {

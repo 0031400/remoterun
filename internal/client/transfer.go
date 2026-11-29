@@ -2,10 +2,7 @@ package client
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
-	"hash"
 	"io"
 	"os"
 	"path/filepath"
@@ -21,8 +18,8 @@ const PartSuffix = ".part"
 // Progress is called with the number of bytes done and the total size.
 type Progress func(done, total int64)
 
-// Put uploads local to remote. The server verifies the size and SHA-256 and
-// renames the .part file into place atomically.
+// Put uploads local to remote. The server verifies the size and renames the
+// .part file into place atomically.
 func (c *Client) Put(ctx context.Context, conn *wire.Conn, local, remote string, resume bool, progress Progress) (wire.UploadFinishResult, error) {
 	var out wire.UploadFinishResult
 
@@ -57,13 +54,6 @@ func (c *Client) Put(ctx context.Context, conn *wire.Conn, local, remote string,
 	}
 	defer f.Close()
 
-	hasher := sha256.New()
-	if begin.Offset > 0 {
-		if _, err := io.CopyN(hasher, f, begin.Offset); err != nil {
-			abortUpload(conn, id)
-			return out, fmt.Errorf("hash resumed prefix: %w", err)
-		}
-	}
 	if _, err := f.Seek(begin.Offset, io.SeekStart); err != nil {
 		abortUpload(conn, id)
 		return out, fmt.Errorf("seek local file: %w", err)
@@ -80,7 +70,6 @@ func (c *Client) Put(ctx context.Context, conn *wire.Conn, local, remote string,
 		}
 		n, rerr := f.Read(buf)
 		if n > 0 {
-			_, _ = hasher.Write(buf[:n])
 			if err := conn.SendData(id, buf[:n]); err != nil {
 				abortUpload(conn, id)
 				return out, fmt.Errorf("upload data: %w", err)
@@ -100,10 +89,8 @@ func (c *Client) Put(ctx context.Context, conn *wire.Conn, local, remote string,
 	}
 	_ = conn.SendEOF(id)
 
-	sum := hex.EncodeToString(hasher.Sum(nil))
 	if err := conn.Call(ctx, wire.MethodUploadFinish, wire.UploadFinishParams{
 		ID:        id,
-		SHA256:    sum,
 		TotalSize: size,
 	}, &out); err != nil {
 		return out, err
@@ -111,7 +98,7 @@ func (c *Client) Put(ctx context.Context, conn *wire.Conn, local, remote string,
 	return out, nil
 }
 
-// Get downloads remote to local, verifying SHA-256 and renaming atomically.
+// Get downloads remote to local, verifying the size and renaming atomically.
 func (c *Client) Get(ctx context.Context, conn *wire.Conn, remote, local string, resume bool, progress Progress) (wire.DownloadBeginResult, error) {
 	var info wire.DownloadBeginResult
 
@@ -151,14 +138,6 @@ func (c *Client) Get(ctx context.Context, conn *wire.Conn, remote, local string,
 		abortDownload(conn, info.ID)
 		return info, fmt.Errorf("truncate local part: %w", err)
 	}
-	hasher := sha256.New()
-	if offset > 0 {
-		if _, err := io.CopyN(hasher, f, offset); err != nil {
-			cleanupFile()
-			abortDownload(conn, info.ID)
-			return info, fmt.Errorf("hash resumed prefix: %w", err)
-		}
-	}
 	if _, err := f.Seek(offset, io.SeekStart); err != nil {
 		cleanupFile()
 		abortDownload(conn, info.ID)
@@ -167,7 +146,6 @@ func (c *Client) Get(ctx context.Context, conn *wire.Conn, remote, local string,
 
 	sink := &downloadSink{
 		f:        f,
-		hasher:   hasher,
 		base:     offset,
 		total:    info.TotalSize,
 		progress: progress,
@@ -212,12 +190,6 @@ func (c *Client) Get(ctx context.Context, conn *wire.Conn, remote, local string,
 		abortDownload(conn, info.ID)
 		return info, fmt.Errorf("size mismatch: got %d of %d bytes", offset+written, info.TotalSize)
 	}
-	sum := hex.EncodeToString(hasher.Sum(nil))
-	if sum != info.SHA256 {
-		_ = os.Remove(part)
-		abortDownload(conn, info.ID)
-		return info, fmt.Errorf("sha256 mismatch: got %s, want %s", sum, info.SHA256)
-	}
 	if err := conn.Call(ctx, wire.MethodDownloadFinish, wire.StreamIDParams{ID: info.ID}, nil); err != nil {
 		return info, err
 	}
@@ -241,7 +213,6 @@ func abortDownload(conn *wire.Conn, id uint32) {
 
 type downloadSink struct {
 	f        *os.File
-	hasher   hash.Hash
 	base     int64
 	total    int64
 	progress Progress
@@ -257,7 +228,6 @@ func (s *downloadSink) Data(p []byte) error {
 	n, err := s.f.Write(p)
 	if n > 0 {
 		s.mu.Lock()
-		_, _ = s.hasher.Write(p[:n])
 		s.written += int64(n)
 		written := s.written
 		s.mu.Unlock()

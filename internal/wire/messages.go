@@ -172,15 +172,13 @@ type UploadBeginResult struct {
 // UploadFinishParams closes an upload and verifies it.
 type UploadFinishParams struct {
 	ID        uint32 `json:"id"`
-	SHA256    string `json:"sha256"`
 	TotalSize int64  `json:"total_size"`
 }
 
 // UploadFinishResult reports the committed file.
 type UploadFinishResult struct {
-	Path   string `json:"path"`
-	Size   int64  `json:"size"`
-	SHA256 string `json:"sha256"`
+	Path string `json:"path"`
+	Size int64  `json:"size"`
 }
 
 // DownloadBeginParams opens a download; the server owns the stream id.
@@ -193,7 +191,6 @@ type DownloadBeginParams struct {
 type DownloadBeginResult struct {
 	ID        uint32 `json:"id"`
 	TotalSize int64  `json:"total_size"`
-	SHA256    string `json:"sha256"`
 	ChunkSize int    `json:"chunk_size"`
 }
 

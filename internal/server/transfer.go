@@ -1,16 +1,12 @@
 package server
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"hash"
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 
 	"remoterun/internal/wire"
@@ -26,7 +22,6 @@ type uploadSession struct {
 	target   string
 	part     string
 	f        *os.File
-	hasher   hash.Hash
 	received int64
 	total    int64
 	max      int64
@@ -50,7 +45,6 @@ func (u *uploadSession) Data(p []byte) error {
 	if err != nil {
 		return err
 	}
-	_, _ = u.hasher.Write(p[:n])
 	u.received += int64(n)
 	return nil
 }
@@ -94,11 +88,6 @@ func (u *uploadSession) finish(p wire.UploadFinishParams) (wire.UploadFinishResu
 	if u.received != u.total {
 		return wire.UploadFinishResult{}, fmt.Errorf("incomplete upload: %d of %d bytes", u.received, u.total)
 	}
-	sum := hex.EncodeToString(u.hasher.Sum(nil))
-	if !strings.EqualFold(sum, p.SHA256) {
-		u.abortLocked()
-		return wire.UploadFinishResult{}, fmt.Errorf("sha256 mismatch: server computed %s", sum)
-	}
 	if err := u.f.Sync(); err != nil {
 		u.abortLocked()
 		return wire.UploadFinishResult{}, fmt.Errorf("sync: %w", err)
@@ -113,7 +102,7 @@ func (u *uploadSession) finish(p wire.UploadFinishParams) (wire.UploadFinishResu
 		return wire.UploadFinishResult{}, fmt.Errorf("rename: %w", err)
 	}
 	u.cc.conn.UnregisterStream(u.id)
-	return wire.UploadFinishResult{Path: u.target, Size: u.received, SHA256: sum}, nil
+	return wire.UploadFinishResult{Path: u.target, Size: u.received}, nil
 }
 
 func (cc *connState) uploadBegin(raw json.RawMessage) (any, *wire.Error) {
@@ -166,14 +155,6 @@ func (cc *connState) uploadBegin(raw json.RawMessage) (any, *wire.Error) {
 		_ = os.Remove(part)
 		return nil, pathError(err)
 	}
-	hasher := sha256.New()
-	if offset > 0 {
-		if _, err := io.CopyN(hasher, f, offset); err != nil {
-			_ = f.Close()
-			_ = os.Remove(part)
-			return nil, wire.NewError(wire.CodeTransferFailed, "read partial upload: %v", err)
-		}
-	}
 	if _, err := f.Seek(offset, io.SeekStart); err != nil {
 		_ = f.Close()
 		_ = os.Remove(part)
@@ -186,7 +167,6 @@ func (cc *connState) uploadBegin(raw json.RawMessage) (any, *wire.Error) {
 		target:   target,
 		part:     part,
 		f:        f,
-		hasher:   hasher,
 		total:    p.TotalSize,
 		max:      set.MaxTransferBytes,
 		received: offset,
@@ -302,11 +282,6 @@ func (cc *connState) downloadBegin(raw json.RawMessage) (any, *wire.Error) {
 		_ = f.Close()
 		return nil, wire.NewError(wire.CodeBadRequest, "offset %d is outside 0..%d", p.Offset, info.Size())
 	}
-	hasher := sha256.New()
-	if _, err := io.Copy(hasher, f); err != nil {
-		_ = f.Close()
-		return nil, wire.NewError(wire.CodeTransferFailed, "hash file: %v", err)
-	}
 	if _, err := f.Seek(p.Offset, io.SeekStart); err != nil {
 		_ = f.Close()
 		return nil, pathError(err)
@@ -319,7 +294,6 @@ func (cc *connState) downloadBegin(raw json.RawMessage) (any, *wire.Error) {
 	return wire.DownloadBeginResult{
 		ID:        id,
 		TotalSize: info.Size(),
-		SHA256:    hex.EncodeToString(hasher.Sum(nil)),
 		ChunkSize: downloadChunk,
 	}, nil
 }

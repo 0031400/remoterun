@@ -329,7 +329,7 @@ func actionPut(ctx context.Context, cl *client.Client, cfg *config.Client, args 
 	if *jsonOut {
 		return printJSON(stdout, res, stderr)
 	}
-	fmt.Fprintf(stdout, "uploaded %s -> %s (%d bytes, sha256 %s)\n", pos[0], res.Path, res.Size, res.SHA256)
+	fmt.Fprintf(stdout, "uploaded %s -> %s (%d bytes)\n", pos[0], res.Path, res.Size)
 	return ExitOK
 }
 
@@ -358,7 +358,7 @@ func actionGet(ctx context.Context, cl *client.Client, cfg *config.Client, args 
 	if *jsonOut {
 		return printJSON(stdout, info, stderr)
 	}
-	fmt.Fprintf(stdout, "downloaded %s -> %s (%d bytes, sha256 %s)\n", pos[0], pos[1], info.TotalSize, info.SHA256)
+	fmt.Fprintf(stdout, "downloaded %s -> %s (%d bytes)\n", pos[0], pos[1], info.TotalSize)
 	return ExitOK
 }
 

@@ -141,9 +141,9 @@ remoterun client -c configs/client.json -t local exec --json -- "echo hi"
 
 ### 传输语义
 
-- 上传：服务端写到目标目录的 `.<name>.part`，客户端边发边算 SHA-256，`upload.finish` 时服务端校验大小与哈希、`fsync`、再原子改名；失败或断线会删除 `.part`。
-- 下载：客户端写 `<local>.part`，服务端预先算出整文件 SHA-256，客户端收完校验后原子改名。
-- `--resume`：上传由服务端返回已有 `.part` 的大小，下载由客户端把本地 `.part` 的大小作为起点；前缀参与哈希，最终仍做整文件校验。
+- 上传：服务端写到目标目录的 `.<name>.part`，`upload.finish` 时服务端校验大小、`fsync`、再原子改名；失败或断线会删除 `.part`。
+- 下载：客户端写 `<local>.part`，收完后校验大小并原子改名。不做哈希校验。
+- `--resume`：上传由服务端返回已有 `.part` 的大小，下载由客户端把本地 `.part` 的大小作为起点。
 - 路径是**服务端本机视角**的路径，不做跨平台转换。
 
 ## 协议摘要
